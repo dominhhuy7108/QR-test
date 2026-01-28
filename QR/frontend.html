@@ -1,0 +1,40 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>QR Check</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+
+<h2>QR Scanner</h2>
+<div id="reader" style="width:300px"></div>
+<p id="result"></p>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script>
+  const result = document.getElementById("result");
+
+  const qr = new Html5Qrcode("reader");
+
+  Html5Qrcode.getCameras().then(devices => {
+    qr.start(
+      devices[0].id,
+      { fps: 10, qrbox: 250 },
+      qrText => {
+        fetch("/check", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ data: qrText })})
+        .then(res => res.json())
+        .then(r => {
+          result.innerText = r.message;
+          result.style.color = r.ok ? "green" : "red";
+        });
+      }
+    );
+  });
+</script>
+
+</body>
+</html>
